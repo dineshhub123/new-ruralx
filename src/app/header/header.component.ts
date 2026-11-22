@@ -193,16 +193,16 @@ export class HeaderComponent implements OnInit, OnDestroy {
   openCloseSidepanel(ev: any) {
 
   }
-  searchDataFn(searchData: any) {
-    let searchValue = this.options.find(value => value === searchData)
+  searchDataFn(searchData: string | null) {
+    const searchValue = searchData?.trim();
     if (searchValue) {
-    this.router.navigate(['/display-item'], {
-      queryParams: {
-        category: searchValue,
-        source:'category'
-      }
-    });
-     this.input.nativeElement.value = '';
+      this.router.navigate(['/display-item'], {
+        queryParams: {
+          category: searchValue,
+          source: 'search'
+        }
+      });
+      this.myControl.reset();
     }
   }
   reloadCurrentRoute() {

@@ -6,14 +6,14 @@
 <div class="page-header">
   <div class="header-top">
     <h6>{{ formatCategoryName(mainCategory) }}</h6>
-    <button mat-stroked-button color="primary" (click)="openFilter()">
+    <button *ngIf="searchItem?.length" mat-stroked-button color="primary" (click)="openFilter()">
       Filter
       <mat-icon>filter_alt</mat-icon>
     </button>
   </div>
   <p>{{ getCategoryInfo(mainCategory).description }}</p>
 </div>      
-<div class="category-scroll" *ngIf="showAllChip">
+<div class="category-scroll" *ngIf="showAllChip && searchItem?.length">
         <mat-chip-listbox>
           <mat-chip-option *ngFor="let chip of chipsList" [selected]="selectedCategory===chip.category"
             (click)="selectCategory(chip.category)">
@@ -28,7 +28,7 @@
         </mat-chip-listbox>
       </div>
 
-      <div class="subcategory-scroll" *ngIf="showAllChip && subCategoryChips.length">
+      <div class="subcategory-scroll" *ngIf="showAllChip && searchItem?.length && subCategoryChips.length">
         <mat-chip-listbox>
           <mat-chip-option *ngFor="let chip of subCategoryChips" [selected]="selectedSubCategory===chip.subCategory"
             (click)="selectSubCategory(chip.subCategory)">
@@ -38,7 +38,16 @@
       </div>
     </div>
 
-    <div class="product-grid-container">
+    <section class="empty-results" *ngIf="searchItem && searchItem.length === 0" role="status" aria-live="polite">
+      <div class="empty-results__icon" aria-hidden="true">
+        <mat-icon>inventory_2</mat-icon>
+      </div>
+      <h2>No products found</h2>
+      <p>We couldn't find any products matching <strong>{{ mainCategory }}</strong>.</p>
+      <span>Try another search term or check your spelling.</span>
+    </section>
+
+    <div class="product-grid-container" *ngIf="searchItem?.length">
       <div *ngFor="let searchData of searchItem" class="product-card">
         <img #productImage class="product-image" [src]="imageBaseUrl + searchData?.image"
           (click)="imgClick(searchData)" />

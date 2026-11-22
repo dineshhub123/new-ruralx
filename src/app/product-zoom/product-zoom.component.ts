@@ -237,7 +237,9 @@ export class ProductZoomComponent implements OnInit {
       quantity: this.counter || 1,
       size: this.selectedSize || '',
       color: this.selectedImage[0].color,
-      image: this.selectedImage[0].images[0]
+      image: this.selectedImage[0].images[0],
+      gst_rate: product.gst_rate,
+      hsn_code: product.hsn_code
     };
     // store in localStorage
     this.addCartService.setBuyNowItem(payload);

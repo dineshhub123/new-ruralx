@@ -58,7 +58,7 @@ mat-form-field {
   border: 1px solid gray;
   border-radius: 8px;
   /* background-color: rgb(34 6 129); */
-  margin: 0px 15px 0px 15px;
+  /* margin: 0px 15px 0px 15px; */
   color:black;
   font-size: 12px;
   font-weight: 600;
@@ -86,8 +86,7 @@ mat-form-field {
   border-radius: 8px;
   color:teal;
   font-size: 13px;
-  padding: 5px 10px 50px 10px;
-  margin: 0px 15px 0px 15px;
+  padding: 5px 10px 15px 10px;
   height: auto;
 
 }

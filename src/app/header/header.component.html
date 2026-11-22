@@ -5,8 +5,7 @@
           <div class="search-field">
             <mat-icon class="search-field-icon" aria-hidden="true">search</mat-icon>
             <input type="text" placeholder="Search for products, brands and more..." aria-label="Search products"
-              matInput [formControl]="myControl" [matAutocomplete]="auto" #searchValue
-              (keyup)="searchDataFn(myControl.value)">
+              matInput [formControl]="myControl" [matAutocomplete]="auto" #searchValue>
             <mat-autocomplete autoActiveFirstOption #auto="matAutocomplete">
               <mat-option *ngFor="let option of filteredOptions | async" [value]="option">
                 {{option}}

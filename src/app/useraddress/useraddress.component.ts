@@ -123,6 +123,7 @@ export class UseraddressComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.setupNativePaymentCallbacks();
     this.loadAddresses();
     let userAddress: any;
     userAddress = localStorage.getItem("login_user")
@@ -429,7 +430,10 @@ export class UseraddressComponent implements OnInit {
       };
       this.apiService.placeAnOrder(orderPayload).subscribe({
         next: (res) => {
-          this.isPaymentLoading = false;
+          this.ngZone.run(() => {
+            this.isPaymentLoading = true;
+          });
+
 
           if (res) {
             this.addCartService.loadCartFromAPI();
@@ -439,62 +443,172 @@ export class UseraddressComponent implements OnInit {
           }
         },
         error: (err) => {
-          this.isPaymentLoading = false;
+          this.ngZone.run(() => {
+            this.isPaymentLoading = true;
+          });
+
           console.error(err);
         }
       });
 
     } catch (err) {
-      this.isPaymentLoading = false;
-      console.error(err);
-    }
-  }
-
-  async placeOnlineOrder() {
-    try {
-      if ((window as any).Android) {
-        (window as any).Android.startPayment(this.totalAmount);
-        return;
-      }
-      let orderItems;
-      orderItems = this.buildOrderItems(this.userCheckOutData);
-      const user = this.radioForm.get('radioOption')?.value;
-      const pin = Number(user?.user_pincode);
-      const pincodeResponse = await firstValueFrom(
-        this.pincodeService.checkPincode(pin)
-      );
-      if (!pincodeResponse.serviceable) {
-        this.router.navigate(["coming-soon"]);
-        return;
-      }
-      const orderPayload = {
-        //order_amount: this.calculateOrderAmount(),
-        order_amount: 1,
-        payment_method: 'ONLINE',
-        order_source: 'APP',
-        delivery_address: {
-          name: (user?.full_name ? user.full_name :
-            `${user?.user_first_name ?? ''} ${user?.user_last_name ?? ''}`.trim()),
-          mobile: user?.user_phone,
-          address: `${user?.house_no ?? ''}, ${user?.street_area ?? ''},
-        ${user?.landmark ?? ''}, ${user?.post_office ?? ''},
-        ${user?.tehsil ?? ''}, ${user?.district ?? ''},
-        ${user?.state ?? ''}, ${user?.country ?? ''} - ${user?.user_pincode ?? ''}`,
-          email: user?.user_email
-        },
-        items: orderItems,
-      };
-      await this.razorpay.loadScript();
-      const amountInPaise = Math.round(orderPayload.order_amount * 100);
-      this.paymentApi.createOrder(amountInPaise).subscribe(order => {
-        this.openRazorpay(order, orderPayload, amountInPaise);
+      this.ngZone.run(() => {
+        this.isPaymentLoading = false;
       });
-
-    } catch (err) {
-      this.isLoading = false;
       console.error(err);
     }
   }
+
+  // async placeOnlineOrder() {
+  //   try {
+  //     if ((window as any).Android) {
+  //       (window as any).Android.startPayment(this.calculateOrderAmount());
+  //       return;
+  //     }
+  //     let orderItems;
+  //     orderItems = this.buildOrderItems(this.userCheckOutData);
+  //     const user = this.radioForm.get('radioOption')?.value;
+  //     const pin = Number(user?.user_pincode);
+  //     const pincodeResponse = await firstValueFrom(
+  //       this.pincodeService.checkPincode(pin)
+  //     );
+  //     if (!pincodeResponse.serviceable) {
+  //       this.router.navigate(["coming-soon"]);
+  //       return;
+  //     }
+  //     const orderPayload = {
+  //       //order_amount: this.calculateOrderAmount(),
+  //       order_amount: 1,
+  //       payment_method: 'ONLINE',
+  //       order_source: 'APP',
+  //       delivery_address: {
+  //         name: (user?.full_name ? user.full_name :
+  //           `${user?.user_first_name ?? ''} ${user?.user_last_name ?? ''}`.trim()),
+  //         mobile: user?.user_phone,
+  //         address: `${user?.house_no ?? ''}, ${user?.street_area ?? ''},
+  //       ${user?.landmark ?? ''}, ${user?.post_office ?? ''},
+  //       ${user?.tehsil ?? ''}, ${user?.district ?? ''},
+  //       ${user?.state ?? ''}, ${user?.country ?? ''} - ${user?.user_pincode ?? ''}`,
+  //         email: user?.user_email
+  //       },
+  //       items: orderItems,
+  //     };
+  //     await this.razorpay.loadScript();
+  //     const amountInPaise = Math.round(orderPayload.order_amount * 100);
+  //     this.paymentApi.createOrder(amountInPaise).subscribe(order => {
+  //       this.openRazorpay(order, orderPayload, amountInPaise);
+  //     });
+
+  //   } catch (err) {
+  //     this.isLoading = false;
+  //     console.error(err);
+  //   }
+  // }
+
+
+
+  setupNativePaymentCallbacks() {
+  (window as any).onNativePaymentSuccess = (response: any) => {
+    if (!this.pendingOrderPayload) {
+      alert('Payment received, but order details are missing. Contact support.');
+      return;
+    }
+
+    this.verifyPayment(response, this.pendingOrderPayload);
+  };
+
+  (window as any).onNativePaymentError = () => {
+    this.isPaymentLoading = false;
+    this.isLoading = false;
+    alert('Payment failed. Please try again.');
+  };
+}
+
+// Add this property inside your checkout component class
+pendingOrderPayload: any = null;
+
+async placeOnlineOrder() {
+  try {
+    this.isLoading = true;
+
+    const orderItems = this.buildOrderItems(this.userCheckOutData);
+    const user = this.radioForm.get('radioOption')?.value;
+
+    const pin = Number(user?.user_pincode);
+    const pincodeResponse = await firstValueFrom(
+      this.pincodeService.checkPincode(pin)
+    );
+
+    if (!pincodeResponse.serviceable) {
+      this.isLoading = false;
+      this.router.navigate(['coming-soon']);
+      return;
+    }
+
+    const orderPayload = {
+      order_amount: this.calculateOrderAmount(), 
+      payment_method: 'ONLINE',
+      order_source: 'APP',
+      delivery_address: {
+        name: user?.full_name
+          ? user.full_name
+          : `${user?.user_first_name ?? ''} ${user?.user_last_name ?? ''}`.trim(),
+        mobile: user?.user_phone,
+        address: `${user?.house_no ?? ''}, ${user?.street_area ?? ''},
+          ${user?.landmark ?? ''}, ${user?.post_office ?? ''},
+          ${user?.tehsil ?? ''}, ${user?.district ?? ''},
+          ${user?.state ?? ''}, ${user?.country ?? ''} - ${user?.user_pincode ?? ''}`,
+        email: user?.user_email
+      },
+      items: orderItems
+    };
+
+    // Save payload so native payment callback can use it
+    this.pendingOrderPayload = orderPayload;
+
+    const amountInPaise = Math.round(orderPayload.order_amount * 100);
+
+    // Create Razorpay order on server first
+    this.paymentApi.createOrder(amountInPaise).subscribe({
+      next: async (order: any) => {
+        if (!order?.order_id) {
+          this.isLoading = false;
+          alert('Could not create payment order. Please try again.');
+          return;
+        }
+
+        if ((window as any).Android) {
+          // Native Android checkout receives amount AND server order ID
+          (window as any).Android.startPayment(
+            amountInPaise,
+            order.order_id
+          );
+          this.isLoading = false;
+          return;
+        }
+
+        try {
+          await this.razorpay.loadScript();
+          this.openRazorpay(order, orderPayload, amountInPaise);
+        } catch (err) {
+          this.isLoading = false;
+          console.error(err);
+          alert('Could not open payment. Please try again.');
+        }
+      },
+      error: (err: any) => {
+        this.isLoading = false;
+        console.error('Create Razorpay order failed:', err);
+        alert('Could not create payment order. Please try again.');
+      }
+    });
+
+  } catch (err) {
+    this.isLoading = false;
+    console.error(err);
+    alert('Something went wrong. Please try again.');
+  }
+}
 
   openRazorpay(order: any, orderPayload: any, amountInPaise: number) {
     const options: any = {
@@ -531,82 +645,65 @@ export class UseraddressComponent implements OnInit {
   }
 
   verifyPayment(response: any, orderPayload: any) {
-  this.ngZone.run(() => {
-    this.isPaymentLoading = true;
-  });
+    this.ngZone.run(() => {
+      this.isPaymentLoading = true;
+    });
 
-  const verificationPayload = {
-    razorpay_order_id: response.razorpay_order_id,
-    razorpay_payment_id: response.razorpay_payment_id,
-    razorpay_signature: response.razorpay_signature
-  };
+    const verificationPayload = {
+      razorpay_order_id: response.razorpay_order_id,
+      razorpay_payment_id: response.razorpay_payment_id,
+      razorpay_signature: response.razorpay_signature
+    };
 
-  this.paymentApi.verifyPayment(verificationPayload).subscribe({
-    next: (verification: any) => {
-      if (!verification?.success) {
+    this.paymentApi.verifyPayment(verificationPayload).subscribe({
+      next: (verification: any) => {
+        if (!verification?.success) {
+          this.ngZone.run(() => {
+            this.isPaymentLoading = false;
+          });
+          alert('Payment verification failed. Please contact support.');
+          return;
+        }
+
+        // Payment verified; now submit the order.
+        this.apiService.placeAnOrder({
+          ...orderPayload,
+          payment_method: 'ONLINE',
+          payment_status: 'PAID',
+          razorpay_order_id: response.razorpay_order_id,
+          razorpay_payment_id: response.razorpay_payment_id,
+          razorpay_signature: response.razorpay_signature
+        }).subscribe({
+          next: (res: any) => {
+            this.ngZone.run(() => {
+              this.isPaymentLoading = false;
+            });
+
+            if (res?.success) {
+              this.addCartService.loadCartFromAPI();
+              this.addCartService.clearBuyNowItem();
+              this.loadCheckoutData();
+              this.router.navigate(['/order-confirmed']);
+            } else {
+              alert('Payment verified, but order confirmation failed. Please contact support with your payment ID.');
+            }
+          },
+          error: () => {
+            this.ngZone.run(() => {
+              this.isPaymentLoading = false;
+            });
+            alert('Payment was verified, but order creation failed. Please contact support.');
+          }
+        });
+      },
+      error: () => {
         this.ngZone.run(() => {
           this.isPaymentLoading = false;
         });
-        alert('Payment verification failed. Please contact support.');
-        return;
+        alert('Could not verify payment. Please contact support before trying to pay again.');
       }
-
-      // Payment verified; now submit the order.
-      this.apiService.placeAnOrder({
-        ...orderPayload,
-        payment_method: 'ONLINE',
-        payment_status: 'PAID',
-        razorpay_order_id: response.razorpay_order_id,
-        razorpay_payment_id: response.razorpay_payment_id,
-        razorpay_signature: response.razorpay_signature
-      }).subscribe({
-        next: (res: any) => {
-          this.ngZone.run(() => {
-            this.isPaymentLoading = false;
-          });
-
-          if (res?.success) {
-            this.addCartService.loadCartFromAPI();
-            this.addCartService.clearBuyNowItem();
-            this.loadCheckoutData();
-            this.router.navigate(['/order-confirmed']);
-          } else {
-            alert('Payment verified, but order confirmation failed. Please contact support with your payment ID.');
-          }
-        },
-        error: () => {
-          this.ngZone.run(() => {
-            this.isPaymentLoading = false;
-          });
-          alert('Payment was verified, but order creation failed. Please contact support.');
-        }
-      });
-    },
-    error: () => {
-      this.ngZone.run(() => {
-        this.isPaymentLoading = false;
-      });
-      alert('Could not verify payment. Please contact support before trying to pay again.');
-    }
-  });
-}
-  // verifyPayment(response: any, orderPayload: any) {
-  //   this.ngZone.run(() => {
-  //     this.isPaymentLoading = true;
-  //   });
-  //   this.apiService.placeAnOrder(orderPayload).subscribe(res => {
-  //     this.ngZone.run(() => {
-  //       this.isPaymentLoading = false;
-  //       if (res) {
-  //         this.addCartService.loadCartFromAPI();
-  //         this.addCartService.clearBuyNowItem();
-  //         this.loadCheckoutData();
-  //         this.router.navigate(['/order-confirmed']);
-  //       }
-  //     })
-  //   });
-
-  // }
+    });
+  }
 
 }
 
