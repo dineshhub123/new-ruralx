@@ -13,8 +13,14 @@
           </swiper>
           <div class="expend-content">Tap image to expand</div>
           <div class="variants-container-image">
-            <div class="swiper-slide-thumb" *ngFor="let image of cartItems?.variants" (click)="onColorSelect(image?.colorCode)"[ngClass]="{ 'selected': image.colorCode === selectedColor }">
+            <div class="swiper-slide-thumb color-swatch" *ngFor="let image of cartItems?.variants"
+              (click)="onColorSelect(image?.colorCode)"
+              [ngClass]="{ 'selected': image.colorCode === selectedColor }"
+              [title]="getColorName(image)">
               <img [src]="imageBaseUrl + image.images[0]" style="width: 80px; height: auto;cursor: pointer;" />
+              <span class="color-name" [ngStyle]="getColorNameStyle(image)">
+                {{ getColorName(image) | titlecase }}
+              </span>
             </div>
            <!-- <div class="selcte-size-color-text"> Color : </div>
             <div *ngFor="let item of colorCodes" class="variant-inline" (click)="onColorSelect(item)"

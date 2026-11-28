@@ -19,10 +19,10 @@ export class CategoryComponent {
     { key: 'boys', label: 'Boys', category: 'boys' },
     { key: 'girls', label: 'Girls', category: 'girls' },
     { key: 'kids', label: 'Kids', category: 'kids' },
-    { key: 'electronics', label: 'Electronics', category: 'electronics' },
-    { key: 'electricals', label: 'Electricals', category: 'electricals' },
+    { key: 'beauty_personal_care', label: 'Beauty & Personal Care', category: 'beauty_personal_care' },
     { key: 'home_kitchen', label: 'Home & Kitchen', category: 'home_kitchen' },
-    { key: 'beauty_personal_care', label: 'Beauty & Personal Care', category: 'beauty_personal_care' }
+    { key: 'electronics', label: 'Electronics', category: 'electronics' },
+    { key: 'electricals', label: 'Electricals', category: 'electricals' }
   ];
 
   constructor(public apiService: ApiService, public router: Router, private cdr: ChangeDetectorRef) { }
@@ -86,10 +86,8 @@ onSelectCategory(category: string) {
         this.products = products;
         this.uniqueSubcategories = this.getUniqueSubCategories(this.products);
         if (this.uniqueSubcategories.length > 0) {
-          this.selectedSubCategory = this.uniqueSubcategories[0].name;
-          this.setCategorySortData(
-            this.products.filter(product => product.category === this.selectedSubCategory)
-          );
+          this.selectedSubCategory = 'All';
+          this.setCategorySortData(this.products);
         }
         this.isLoading = false;
       } else {
@@ -128,6 +126,12 @@ onSelectCategory(category: string) {
   // Get all products for a subcategory
   getProductsBySub(subCategory: string) {
     return this.products.filter(p => p.sub_category === subCategory);
+  }
+
+  selectAllSubcategories() {
+    this.selectedSubCategory = 'All';
+    this.categoryContent?.nativeElement.scrollTo({ top: 0, behavior: 'smooth' });
+    this.setCategorySortData(this.products);
   }
 
   private setCategorySortData(data: any[]) {
@@ -183,6 +187,11 @@ onSelectMainCategory(mainCategory: any, category: any) {
   this.selectedSubCategory = category;
   this.isLoading = true;
   this.categorySortData = [];
+  if (category === 'All') {
+    this.setCategorySortData(this.products);
+    this.isLoading = false;
+    return;
+  }
   const payload = {
     searchData: {
       category: mainCategory,

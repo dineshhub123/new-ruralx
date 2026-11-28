@@ -588,6 +588,17 @@ padding-left: 13px !important;
   transform: translateY(-1px);
 }
 
+.info-item.active-info-item {
+  background: #ffffff;
+  border-left: 4px solid #ffcc00;
+  color: #0a4984;
+}
+
+.info-item.active-info-item .text,
+.info-item.active-info-item mat-icon {
+  color: #0a4984;
+}
+
 .icon {
   font-size: 22px;
   color: #0a4984;

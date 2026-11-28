@@ -49,6 +49,16 @@
             <span class="date">{{order?.order_date | date:'dd MMM yyyy, hh:mm a'}}</span>
             <span class="price"> ₹{{item?.price}} Qty ({{item?.quantity}})</span>
             <span class="order-id">Order # {{order?.order_id}}</span>
+            <div class="feedback-actions" *ngIf="order?.status === 'delivered'">
+              <button type="button" class="feedback-btn" (click)="giveFeedback(item?.product_id, $event)">
+                <mat-icon>rate_review</mat-icon>
+                Give Feedback
+              </button>
+              <button type="button" class="issue-btn" (click)="reportIssue(order, $event)">
+                <mat-icon>report_problem</mat-icon>
+                Report an Issue
+              </button>
+            </div>
           </div>
         </div>
         <div class="border-top-grand">

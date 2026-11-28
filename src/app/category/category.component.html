@@ -23,6 +23,11 @@
 
       <div class="cat-title"><mat-icon>grid_view</mat-icon> Category</div>
       <div class="chips-container">
+        <div class="category-chip"
+          [class.active]="selectedSubCategory === 'All'"
+          (click)="selectAllSubcategories()">
+          All
+        </div>
         <div class="category-chip" *ngFor="let sub of uniqueSubcategories"
           [class.active]="selectedSubCategory === sub.name"
           (click)="selectedSubCategory = sub.name; onSelectMainCategory(selectedCategory, sub.name)">

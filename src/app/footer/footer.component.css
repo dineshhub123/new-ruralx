@@ -31,8 +31,11 @@
 }
 
 .mobi-sec-footer ul li a.active {
-    color: white;
+    color: #ffcc00;
     text-decoration-line: none;
+    background-color: #0a4984;
+    border-top: 3px solid #ffcc00;
+    padding-top: 7px;
 
 }
 

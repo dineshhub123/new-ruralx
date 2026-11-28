@@ -6,7 +6,7 @@
     </button>
   </div>
   <div class="img_position">
-    <img class="imgSet" routerLink="/dashboard" src="assets/img/ruralxLogo.png"/>
+    <img class="imgSet" routerLink="/dashboard" src="assets/img/ruralxLogo.png" />
   </div>
   <span class="xxxx-menu-spacer"></span>
   <div></div>
@@ -23,18 +23,18 @@
         <span class="icon-menu-cart">Items</span>
       </li>
     </span>
-<li class="lang-align">
-<div class="lang-box" (click)="toggleLanguage()">
+    <li class="lang-align">
+      <div class="lang-box" (click)="toggleLanguage()">
         <mat-icon class="lanuage-icon">language</mat-icon>
-    <span class="selected-lang" *ngIf="showUsername">
-        {{ selectedLanguage === 'hi' ? 'Hindi' : 'English' }}
-    </span>
-    <span class="lang-label">
-        Language
-    </span>
-</div>
+        <span class="selected-lang" *ngIf="showUsername">
+          {{ selectedLanguage === 'hi' ? 'Hindi' : 'English' }}
+        </span>
+        <span class="lang-label">
+          Language
+        </span>
+      </div>
 
-</li>
+    </li>
     <li (click)="openDialogD()">
       <mat-icon class="shopping-map">location_on</mat-icon>
       <span class="icon-menu">Check</span>
@@ -84,7 +84,7 @@
 
 
       <!-- Dashboard -->
-      <mat-expansion-panel>
+      <!-- <mat-expansion-panel>
         <mat-expansion-panel-header>
           <mat-panel-title>
             <mat-icon>dashboard</mat-icon>
@@ -109,7 +109,18 @@
             <mat-icon matListIcon>grid_view</mat-icon> <span class="ml-2">Category</span>
           </a>
         </mat-action-list>
-      </mat-expansion-panel>
+      </mat-expansion-panel> -->
+      <div class="info-item" routerLinkActive="active-info-item" [routerLinkActiveOptions]="{ exact: true }">
+        <mat-icon matListIcon>dashboard</mat-icon>
+        <span class="text" routerLink="dashboard" (click)="sidenav.toggle()">Dashboard</span>
+        <mat-icon matListIcon>chevron_right</mat-icon>
+      </div>
+      <div class="info-item" routerLinkActive="active-info-item" [routerLinkActiveOptions]="{ exact: true }">
+        <mat-icon matListIcon>grid_view</mat-icon>
+        <span class="text" routerLink="category" (click)="sidenav.toggle()">Category</span>
+        <mat-icon matListIcon>chevron_right</mat-icon>
+      </div>
+
       <div class="info-list">
         <div class="info-item">
           <mat-icon matListIcon>description</mat-icon>
@@ -134,7 +145,7 @@
           <span class="text" (click)="contactEmail();sidenav.toggle()">Support : info@ruralx.in</span>
           <mat-icon matListIcon>chevron_right</mat-icon>
         </div>
-        
+
         <!-- <div class="info-item">
           <mat-icon matListIcon>language</mat-icon>
           <span class="text" (click)="testVoice()">Test Voice</span>

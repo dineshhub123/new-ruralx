@@ -357,6 +357,81 @@ export class ProductZoomComponent implements OnInit {
     this.document.body.classList.remove('no-scroll');
 
   }
+  getColorName(variant: any): string {
+    return variant?.color
+      || variant?.colorName
+      || variant?.color_name
+      || variant?.name
+      || variant?.colorCode
+      || '';
+  }
+
+  getColorNameStyle(variant: any): { [key: string]: string } {
+    const name = String(this.getColorName(variant) || '').toLowerCase().trim();
+    const code = String(variant?.colorCode || '').trim();
+    const cssColorPattern = /^(#[0-9a-f]{3,8}|rgba?\(.+\)|hsla?\(.+\)|[a-z]+)$/i;
+
+    let color = '';
+    if (code.startsWith('#') || code.startsWith('rgb') || code.startsWith('hsl')) {
+      color = code;
+    } else {
+      const colorMap: { [key: string]: string } = {
+        black: '#111111',
+        white: '#ffffff',
+        red: '#d32f2f',
+        blue: '#1976d2',
+        green: '#388e3c',
+        yellow: '#fbc02d',
+        orange: '#f57c00',
+        pink: '#ec407a',
+        purple: '#7e57c2',
+        violet: '#7e57c2',
+        brown: '#795548',
+        grey: '#757575',
+        gray: '#757575',
+        navy: '#1a237e',
+        beige: '#d7c4a3',
+        cream: '#fff8dc',
+        maroon: '#800000',
+        olive: '#808000',
+        teal: '#00796b',
+        cyan: '#00acc1',
+        gold: '#c9a227',
+        silver: '#bdbdbd'
+      };
+
+      const matchedColor = Object.keys(colorMap).find((key) => name.includes(key));
+      color = matchedColor ? colorMap[matchedColor] : (cssColorPattern.test(name) ? name : '');
+    }
+
+    if (!color) {
+      return {};
+    }
+
+    const contrastText = this.getContrastColor(color);
+    return {
+      'background-color': color,
+      'border-color': color,
+      color: contrastText
+    };
+  }
+
+  private getContrastColor(color: string): string {
+    if (color.startsWith('#')) {
+      let hex = color.slice(1);
+      if (hex.length === 3 || hex.length === 4) {
+        hex = hex.split('').map((char) => char + char).join('');
+      }
+      if (hex.length < 6) return '#333333';
+      const red = parseInt(hex.slice(0, 2), 16);
+      const green = parseInt(hex.slice(2, 4), 16);
+      const blue = parseInt(hex.slice(4, 6), 16);
+      const luminance = (red * 299 + green * 587 + blue * 114) / 1000;
+      return luminance >= 160 ? '#111111' : '#ffffff';
+    }
+    return '#111111';
+  }
+
   getVariantLabel(item: any): string {
 
     if (!item || item.length === 0) return 'Variant';

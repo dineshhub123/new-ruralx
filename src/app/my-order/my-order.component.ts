@@ -65,6 +65,7 @@ orderdList() {
             payment_method:order.payment_method,
             order_date: order.created_at,
             userId: item.user_id,
+            product_id: item.product_id,
             size: item.size,
             image: item.image,
             delivery_date: order.updated_at
@@ -121,6 +122,25 @@ orderdList() {
   }
   getOrderId(orderId: string) {
     this.router.navigate(['/my-order/order-status', orderId]);
+  }
+  giveFeedback(productId: any, event: Event) {
+    event.stopPropagation();
+    if (productId) {
+      this.router.navigate(['/write-review', productId]);
+    } else {
+      this.router.navigate(['/my-order']);
+    }
+  }
+  reportIssue(order: any, event: Event) {
+    event.stopPropagation();
+    const subject = `Issue with Order ${order?.order_id || ''}`;
+    const body = [
+      `Order ID: ${order?.order_id || ''}`,
+      `Issue: `,
+      ''
+    ].join('\n');
+    window.location.href =
+      `mailto:info@ruralx.in?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
     goToLogin() {
     this.router.navigate(['/login']);
