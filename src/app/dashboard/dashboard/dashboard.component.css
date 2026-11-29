@@ -209,9 +209,10 @@ mat-chip.mat-mdc-chip-selected {
 .category-item span {
   display: block;
   margin-top: 2px;
-  color: teal;
-  font-weight: 500;
-  font-size: clamp(0.6rem, 0.8vw, 0.8rem);
+  color: midnightblue;
+  font-weight: 600;
+  font-size: clamp(0.8rem, 0.8vw, 0.8rem);
+  font-family:cursive !important;
 }
 
 .category-scroll.at-top {

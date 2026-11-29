@@ -105,7 +105,7 @@ export class DashboardComponent {
           });
         });
         // Optional limit
-        this.chipsList = this.chipsList.slice(0, 20);
+        this.chipsList = this.chipsList.slice(0, 30);
         setTimeout(() => {
           ($('#homeBannerCarousel') as any).carousel();
         }, 500);
