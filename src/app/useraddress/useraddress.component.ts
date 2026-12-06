@@ -203,6 +203,20 @@ export class UseraddressComponent implements OnInit {
     }));
   }
 
+  buildOrderAddress(user: any) {
+    return {
+      name: user?.full_name
+        ? user.full_name
+        : `${user?.user_first_name ?? ''} ${user?.user_last_name ?? ''}`.trim(),
+      mobile: user?.user_phone,
+      address: `${user?.house_no ?? ''}, ${user?.street_area ?? ''},
+        ${user?.landmark ?? ''}, ${user?.post_office ?? ''},
+        ${user?.tehsil ?? ''}, ${user?.district ?? ''},
+        ${user?.state ?? ''}, ${user?.country ?? ''} - ${user?.user_pincode ?? ''}`,
+      email: user?.user_email
+    };
+  }
+
   calculateTotals(cart: any[]) {
     const totals = cart.reduce(
       (acc: any, item: any) => {
@@ -411,21 +425,14 @@ export class UseraddressComponent implements OnInit {
         return;
       }
 
+      const selectedAddress = this.buildOrderAddress(user);
       const orderPayload = {
         order_amount: this.calculateOrderAmount(),
         payment_method: 'COD',
         payment_status: 'PENDING',
         order_source: 'APP',
-        delivery_address: {
-          name: (user?.full_name ? user.full_name :
-            `${user?.user_first_name ?? ''} ${user?.user_last_name ?? ''}`.trim()),
-          mobile: user?.user_phone,
-          address: `${user?.house_no ?? ''}, ${user?.street_area ?? ''},
-        ${user?.landmark ?? ''}, ${user?.post_office ?? ''},
-        ${user?.tehsil ?? ''}, ${user?.district ?? ''},
-        ${user?.state ?? ''}, ${user?.country ?? ''} - ${user?.user_pincode ?? ''}`,
-          email: user?.user_email
-        },
+        delivery_address: selectedAddress,
+        billing_address: this.buildOrderAddress(this.user),
         items: orderItems,
       };
       this.apiService.placeAnOrder(orderPayload).subscribe({
@@ -545,21 +552,13 @@ async placeOnlineOrder() {
       return;
     }
 
+    const selectedAddress = this.buildOrderAddress(user);
     const orderPayload = {
       order_amount: this.calculateOrderAmount(), 
       payment_method: 'ONLINE',
       order_source: 'APP',
-      delivery_address: {
-        name: user?.full_name
-          ? user.full_name
-          : `${user?.user_first_name ?? ''} ${user?.user_last_name ?? ''}`.trim(),
-        mobile: user?.user_phone,
-        address: `${user?.house_no ?? ''}, ${user?.street_area ?? ''},
-          ${user?.landmark ?? ''}, ${user?.post_office ?? ''},
-          ${user?.tehsil ?? ''}, ${user?.district ?? ''},
-          ${user?.state ?? ''}, ${user?.country ?? ''} - ${user?.user_pincode ?? ''}`,
-        email: user?.user_email
-      },
+      delivery_address: selectedAddress,
+      billing_address: this.buildOrderAddress(this.user),
       items: orderItems
     };
 

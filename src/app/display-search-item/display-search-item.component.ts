@@ -787,12 +787,14 @@ async shareProduct(product: any, event: Event): Promise<void> {
         </mat-chip-listbox>
       </div>
 
+      <!-- Age filter temporarily disabled.
       <div class="filter-section" *ngIf="ageRanges.length">
         <div class="filter-section__title"><mat-icon>child_care</mat-icon><h4>{{ ageHeading }}</h4></div>
         <mat-chip-listbox [(ngModel)]="selectedAge" aria-label="Age range">
           <mat-chip-option *ngFor="let age of ageRanges" [value]="age.value">{{ age.label }}</mat-chip-option>
         </mat-chip-listbox>
       </div>
+      -->
 
       <div class="filter-sheet__actions">
         <button class="filter-sheet__clear" mat-stroked-button (click)="clear()">Clear all</button>
