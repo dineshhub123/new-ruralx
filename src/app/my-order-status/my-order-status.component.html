@@ -140,6 +140,7 @@
                     <span>Grand Total</span>
                     <span>₹{{ orderStatusData?.total_amount }}</span>
                 </div>
+                <div class="grand-total-note">(Inclusive of all Taxes)</div>
 
                 <div class="btn-row">
                     <button mat-raised-button class="btn outline" *ngIf="orderStatusData?.status !== 'delivered' && orderStatusData?.status !== 'cancelled' && orderStatusData?.status !== 'out_for_delivery' 

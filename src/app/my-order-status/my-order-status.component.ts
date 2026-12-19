@@ -4,6 +4,7 @@ import { ApiService } from '../services/api.service';
 import { ReturnDailogComponent } from '../return-dailog/return-dailog.component';
 import { MatDialog } from '@angular/material/dialog';
 import { jsPDF } from 'jspdf';
+import { environment } from 'src/environments/environment';
 
 interface BillingAddress {
   full_name?: string;
@@ -276,7 +277,7 @@ prepareSteps() {
   // ✅ helper for image (first image)
   getProductImage(item: any): string {
     if (item?.image && item.image.length > 0) {
-      return `https://ruralx.in/api/${item.image}`; // change base url if needed
+      return `${environment.imageBaseUrl}${item.image}`;
     }
     return 'assets/no-image.png';
   }
@@ -481,15 +482,10 @@ getInvoiceRows(): any[] {
       item.gst_rate ?? item.gst ?? 0
     );
 
-    // Taxable value before GST
-    const taxableValue = price * qty;
-
-    // GST amount
-    const gstValue =
-      taxableValue * (gstRate / 100);
-
-    // Final product value including GST
-    const total = taxableValue + gstValue;
+    const total = price * qty;
+    const gstValue = total * (gstRate / 100);
+    const taxableValue = total - gstValue;
+    const taxableUnitPrice = taxableValue / qty;
 
     return {
   name: this.toTitleCase(
@@ -499,7 +495,7 @@ getInvoiceRows(): any[] {
   ),
 
   qty,
-  price,
+  price: taxableUnitPrice,
   gstRate,
   taxableValue,
   gstValue,
@@ -1390,6 +1386,15 @@ generateInvoicePdf(): Promise<jsPDF> {
     `Rs. ${Number(summary.total).toFixed(2)}`,
     totalsValueX,
     totalsY + 60,
+    { align: 'right' }
+  );
+
+  pdf.setFont('helvetica', 'normal');
+  pdf.setFontSize(8);
+  pdf.text(
+    '(Inclusive of all Taxes)',
+    totalsValueX,
+    totalsY + 73,
     { align: 'right' }
   );
 

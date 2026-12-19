@@ -238,7 +238,7 @@ export class UseraddressComponent implements OnInit {
       { totalMrp: 0, totalPrice: 0, totalDiscount: 0, totalGst: 0 }
     );
 
-    totals.grandTotal = totals.totalPrice + totals.totalGst;
+    totals.grandTotal = totals.totalPrice;
     return totals;
   }
 
@@ -372,15 +372,12 @@ export class UseraddressComponent implements OnInit {
     return this.userCheckOutData.reduce((total: number, item: any, index: number) => {
       const price = Number(item.price);
       const qty = Number(item.quantity);
-      const gstRate = Number(item.gst_rate || 0);
 
       if (isNaN(price) || isNaN(qty)) {
         throw new Error(`Invalid price or quantity at index ${index}`);
       }
 
-      const discountedTotal = price * qty;
-      const gstAmount = discountedTotal * (gstRate / 100);
-      return total + discountedTotal + gstAmount;
+      return total + price * qty;
     }, 0);
   }
   onAddressSelect(user: any) {
