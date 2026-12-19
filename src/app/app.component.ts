@@ -164,11 +164,13 @@ export class AppComponent {
     this.selectedLanguage =
       saved === 'hi' ? 'hi' : 'en';
 
-    this.loginService.user$.subscribe(user => {
-      if (user) {
-        this.calculateUserCartQuantity(user);
-      }
-    });
+    this.sub.add(this.addCartService.cart$.subscribe(items => {
+      this.cartItems = items;
+      this.itemQuantity = items.reduce(
+        (total: number, item: any) => total + (Number(item?.quantity) || 0),
+        0
+      );
+    }));
     this.scrollService.hideHeader$.subscribe(val => {
       this.hideHeader = val;
     });
@@ -270,15 +272,6 @@ export class AppComponent {
   ngAfterViewInit() {
     (window as any).Android?.setPullToRefreshEnabled?.(true);
   }
-  calculateUserCartQuantity(loginUser: any) {
-    this.addCartService.cart$.subscribe(items => {
-      const userCartItems = items.filter((item: any) => item?.userId === loginUser?.userId);
-      this.cartItems = userCartItems;
-      let filerCartItems = userCartItems.filter((item: any) => item?.userId === loginUser?.userId)
-      this.itemQuantity = filerCartItems.reduce((total: number, item: any) => total + (item?.quantity || 0), 0);
-    });
-
-  }
   private _filter(value: string): string[] {
     const filterValue = value.toLowerCase();
     return this.options.filter(option => option.toLowerCase().includes(filterValue));
@@ -308,11 +301,6 @@ export class AppComponent {
     this.loginService.logout();
     this.addCartService.loadCartFromAPI();
     this.toastr.success(`Thanks, ${user?.user_first_name}! You've been logged out. Visit again soon!`, 'Logged Out');
-    const loginUser = this.loginService.getUser();
-    this.addCartService.cart$.subscribe(items => {
-      const userItems = items.filter((item: any) => item.userId === loginUser?.userId);
-      this.itemQuantity = userItems.reduce((sum: number, item: any) => sum + (item?.quantity || 0), 0);
-    });
     this.menuTrigger.closeMenu();
     this.router.navigate(['login']);
   }

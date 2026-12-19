@@ -165,11 +165,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
   openBottomSheet(): void {
     (window as any).Android?.setPullToRefreshEnabled?.(false);
+    const isDesktop = window.innerWidth >= 768;
     const bottomSheetRef = this.dialog.open(BottomSheetOverviewExampleSheet, {
       panelClass: 'location-bottom-dialog',
       position: { bottom: '0' },
-      width: '100vw',
-      maxWidth: '100vw',
+      width: isDesktop ? '50vw' : '100vw',
+      maxWidth: isDesktop ? '50vw' : '100vw',
       enterAnimationDuration: '1ms',
       exitAnimationDuration: '350ms'
     });

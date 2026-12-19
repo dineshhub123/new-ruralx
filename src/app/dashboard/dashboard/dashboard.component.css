@@ -369,7 +369,7 @@ mat-chip.mat-mdc-chip-selected {
 
 .carousel-control-prev,
 .carousel-control-next {
-  width: 8%;
+  width: 40px;
 }
 
 .carousel-control-prev-icon,
@@ -396,6 +396,47 @@ mat-chip.mat-mdc-chip-selected {
     height: 30px;
     font-size: 13px;
   }
+}
+
+@media (min-width: 769px) {
+  .banner-card,
+  .offer-slide {
+    height: clamp(220px, 20vw, 300px);
+    min-height: clamp(220px, 20vw, 300px);
+  }
+
+  .banner-left {
+    width: 50%;
+    height: 100%;
+  }
+
+  .banner-left h2 {
+    font-size: clamp(24px, 2.4vw, 36px);
+    line-height: 1.1;
+  }
+
+  .banner-left p {
+    font-size: clamp(16px, 1.35vw, 20px);
+  }
+
+  .shop-btn {
+    width: clamp(125px, 12vw, 180px);
+    height: clamp(38px, 3.2vw, 48px);
+    font-size: clamp(15px, 1.2vw, 18px);
+  }
+
+  .banner-right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50%;
+    flex: 0 0 50%;
+  }
+
+  .banner-img {
+    object-fit: contain;
+  }
+
 }
 
 
@@ -471,6 +512,24 @@ mat-chip.mat-mdc-chip-selected {
   color: #f0a000;
 }
 
+@media (min-width: 769px) {
+  .service-benefits {
+    padding: 10px 12px;
+  }
+
+  .service-benefit {
+    gap: 8px;
+    padding: 0 6px;
+    font-size: clamp(11px, 0.8vw, 14px);
+  }
+
+  .service-benefit mat-icon {
+    width: clamp(20px, 1.5vw, 26px);
+    height: clamp(20px, 1.5vw, 26px);
+    font-size: clamp(20px, 1.5vw, 26px);
+  }
+}
+
 marquee {
   font-size: 12px;
   font-weight: 600;
@@ -478,7 +537,7 @@ marquee {
   width: 100%;
 }
 .offer-slide {
-  background: linear-gradient(135deg, #ff7a00, #ff9800);
+  background: linear-gradient(135deg, #0a4984 0%, #1565c0 55%, #64b5f6 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -519,6 +578,40 @@ marquee {
   padding: 3px 16px;
   border-radius: 30px;
   font-weight: 600;
+}
+
+@media (min-width: 769px) {
+  .offer-content {
+    padding: clamp(8px, 1vw, 14px) clamp(8px, 1.2vw, 18px);
+    text-align: center;
+  }
+
+  .offer-tag {
+    padding: clamp(4px, 0.4vw, 6px) clamp(8px, 0.8vw, 12px);
+    font-size: clamp(10px, 0.8vw, 12px);
+  }
+
+  .offer-content h3 {
+    font-size: clamp(16px, 1.4vw, 21px);
+    line-height: 1.1;
+  }
+
+  .offer-content h2 {
+    margin: 0;
+    font-size: clamp(22px, 2.4vw, 36px);
+    line-height: 1.1;
+  }
+
+  .offer-content p {
+    margin: clamp(4px, 0.6vw, 9px) 0;
+    font-size: clamp(12px, 1vw, 15px);
+    line-height: 1.2;
+  }
+
+  .offer-btn {
+    padding: clamp(4px, 0.4vw, 6px) clamp(12px, 1.2vw, 18px);
+    font-size: clamp(11px, 0.95vw, 14px);
+  }
 }
 .force-outline {
   font-family: 'Material Icons Outlined' !important;

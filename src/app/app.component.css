@@ -58,6 +58,12 @@ mat-sidenav {
    overflow: hidden;
 }
 
+@media (min-width: 769px) {
+  ::ng-deep .mat-sidenav-container {
+    height: calc(100vh - 55px);
+  }
+}
+
 .menu-button {
   width: 100%;
   display: flex;

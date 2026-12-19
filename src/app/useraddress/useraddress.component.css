@@ -342,3 +342,28 @@ hr {
   font-weight: 400;
   opacity: 0.9;
 }
+
+.shipping-address-content {
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 24px;
+}
+
+.shipping-address-content > .checkout-summary-content {
+  box-sizing: border-box;
+  float: none;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .shipping-address-content {
+    float: none;
+    width: 50%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}

@@ -179,8 +179,26 @@ cursor:pointer;
 .addcrt-design{
   background-color: #ffffff;
   border: 1px solid gray;
-  margin: 15px;
+  margin: 10px;
   border-radius: 16px;
+}
+.cart-content {
+  box-sizing: border-box;
+  width: calc(100% - 30px);
+  margin: 0 15px;
+  padding-bottom: 15px;
+  border: 1px solid gray;
+  border-radius: 24px;
+}
+.totalItemValue {
+  padding: 0 15px;
+  display: flow-root;
+}
+@media (min-width: 769px) {
+  .cart-content {
+    width: 50%;
+    margin: 0 auto;
+  }
 }
 .card-title_1{
   /* border-top: 1px solid gray; */
@@ -250,7 +268,8 @@ cursor:pointer;
   line-height: 40px;
 }
 .btn-align-addcart{
-width: 70%;
+width: 280px;
+max-width: 100%;
 background-color: cadetblue;
 }
 .addcart-btn{

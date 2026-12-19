@@ -552,11 +552,12 @@ async shareProduct(product: any, event: Event): Promise<void> {
   ];
   openFilter(): void {
     const category = this.mainCategory;
+    const isDesktop = window.innerWidth >= 768;
     const sheet = this.dialog.open(ProductFilterSheetComponent, {
       panelClass: 'product-filter-dialog',
       position: { bottom: '0' },
-      width: '100vw',
-      maxWidth: '100vw',
+      width: isDesktop ? '50vw' : '100vw',
+      maxWidth: isDesktop ? '50vw' : '100vw',
       enterAnimationDuration: '1ms',
       exitAnimationDuration: '350ms',
       data: {
